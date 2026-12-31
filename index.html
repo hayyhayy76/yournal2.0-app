@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FAFAFA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Yournal" />
+  <title>Yournal — Your Journal</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            surface: '#FAFAFA',
+            card: '#FFFFFF',
+            ink: '#111827',
+            muted: '#6B7280',
+            line: '#E5E7EB',
+            brand: '#111827',
+            accent: '#312E81',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Minimalist SVG Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111827'/%3E%3Cpath d='M30 28 L50 54 L70 28 M50 54 L50 74' stroke='%23FAFAFA' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+
+  <style>
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(107, 114, 128, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(107, 114, 128, 0.45); }
+
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-panel { animation: panelEnter 0.16s ease-out; }
+
+    body {
+      background-color: #FAFAFA;
+      color: #111827;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Guarantee closed modals never block taps or clicks */
+    .modal-overlay.hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    /* Safe bottom padding on mobile so bottom nav never overlaps content */
+    .mobile-safe-area {
+      padding-bottom: max(6.75rem, calc(5.75rem + env(safe-area-inset-bottom)));
+    }
+  </style>
+</head>
+<body class="bg-surface text-ink font-sans antialiased min-h-screen flex flex-col lg:flex-row selection:bg-indigo-100 selection:text-accent">
+
+  <!-- ========================================================= -->
+  <!-- DESKTOP SLIM LEFT SIDEBAR                                 -->
+  <!-- ========================================================= -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-card border-r border-line p-5 sticky top-0 h-screen justify-between shrink-0 z-20">
+    <div class="space-y-7 overflow-y-auto pr-0.5">
+      <div class="flex items-center gap-3 px-1.5">
+        <div class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 4l7 9 7-9" />
+            <path d="M12 13v7" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-ink leading-none">Yournal</h1>
+          <p class="text-[11px] text-muted mt-1">Your Journal</p>
+        </div>
+      </div>
+
+      <nav id="desktopNav" class="space-y-1">
+        <button type="button" data-tab="dashboard" class="desktop-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+          <span>Home</span>
+        </button>
+
+        <button type="button" data-tab="todos" class="desktop-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>To-Do</span>
+          </span>
+          <span id="badgeOverdueDesktop" class="hidden px-1.5 py-0.5 text-[10px] font-semibold bg-red-600 text-white rounded-full">0</span>
+        </button>
+
+        <button type="button" data-tab="planner" class="desktop-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+          <span>Planner</span>
+        </button>
+
+        <button type="button" data-tab="habits" class="desktop-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0"/></svg>
+          <span>Habits</span>
+        </button>
+
+        <button type="button" data-tab="quran" class="desktop-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+          <span>Quran</span>
+        </button>
+
+        <button type="button" data-tab="money" class="desktop-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.072 60.072 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/></svg>
+          <span>Money</span>
+        </button>
+
+        <button type="button" data-tab="notes" class="desktop-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+          <span>Notes</span>
+        </button>
+
+        <button type="button" data-tab="quotes" class="desktop-nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+          <span>Quotes</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-4 border-t border-line space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs text-muted">Alert Tone</span>
+        <button type="button" class="sound-toggle-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors"></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" class="export-backup-btn px-2.5 py-1.5 rounded-xl bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink transition-colors">
+          Export
+        </button>
+        <label class="px-2.5 py-1.5 rounded-xl bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink text-center cursor-pointer transition-colors">
+          Import
+          <input type="file" accept=".json,application/json" class="import-backup-input hidden" />
+        </label>
+      </div>
+      <p id="desktopClock" class="text-center text-[11px] text-muted pt-0.5"></p>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT AREA                                         -->
+  <!-- ========================================================= -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-line px-4 py-3.5 lg:px-8 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="lg:hidden w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 4l7 9 7-9" />
+            <path d="M12 13v7" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h2 id="headerTitle" class="text-base sm:text-lg font-bold text-ink truncate">Home</h2>
+          <p id="headerDate" class="text-xs text-muted truncate"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" class="sound-toggle-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-colors"></button>
+        <button type="button" id="openBackupModalBtn" class="px-3 py-1.5 rounded-xl bg-card hover:bg-gray-50 border border-line text-xs font-medium text-ink transition-colors">
+          Backup
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-blocking Toast Area -->
+    <div id="toastArea" class="fixed top-16 right-4 z-40 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Active View Container -->
+    <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 max-w-5xl w-full mx-auto mobile-safe-area">
+
+      <!-- ===================================================== -->
+      <!-- 1. HOME (DASHBOARD)                                   -->
+      <!-- ===================================================== -->
+      <section id="tab-dashboard" class="view-panel space-y-6">
+
+        <!-- Overdue Alert Strip -->
+        <div id="dashboardOverdueBanner" class="hidden rounded-2xl bg-red-50/90 border border-red-200 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-red-800">
+              Overdue alert (<span id="dashboardOverdueCount">0</span>)
+            </p>
+            <p id="dashboardOverdueList" class="text-xs text-red-700 mt-0.5 truncate"></p>
+          </div>
+          <button type="button" data-goto="todos" data-goto-filter="overdue" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium shrink-0 transition-colors">
+            Review
+          </button>
+        </div>
+
+        <!-- 4 Clean Metric Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-card border border-line p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between text-xs text-muted">
+                <span>To-Do (Today)</span>
+                <span id="dashTodoCount">0 / 0</span>
+              </div>
+              <p id="dashTodoPct" class="text-2xl font-bold text-ink mt-1.5">0%</p>
+              <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden mt-3">
+                <div id="dashTodoBar" class="h-full bg-accent rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <button type="button" data-goto="todos" class="self-start text-xs font-medium text-accent hover:underline">Open To-Do</button>
+          </div>
+
+          <div class="rounded-2xl bg-card border border-line p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between text-xs text-muted">
+                <span>Habits</span>
+                <span id="dashHabitCount">0 / 0</span>
+              </div>
+              <p id="dashHabitStreak" class="text-2xl font-bold text-ink mt-1.5">0d streak</p>
+              <p class="text-xs text-muted mt-1">Active habits completed today</p>
+            </div>
+            <button type="button" data-goto="habits" class="self-start text-xs font-medium text-accent hover:underline">Open Habits</button>
+          </div>
+
+          <div class="rounded-2xl bg-card border border-line p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between text-xs text-muted">
+                <span>Quran</span>
+                <span id="dashQuranToday" class="text-xs font-medium"></span>
+              </div>
+              <p class="text-2xl font-bold text-ink mt-1.5">Juzuk <span id="dashQuranJuzuk">1</span> <span class="text-sm font-normal text-muted">/ 30</span></p>
+              <p id="dashQuranCheckpoint" class="text-xs text-muted mt-1 truncate">Checkpoint: Juzuk 1</p>
+            </div>
+            <button type="button" data-goto="quran" class="self-start text-xs font-medium text-accent hover:underline">Open Quran</button>
+          </div>
+
+          <div class="rounded-2xl bg-card border border-line p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between text-xs text-muted">
+                <span>Balance</span>
+                <span id="dashMoneyBudget">Budget: RM 0.00</span>
+              </div>
+              <p id="dashMoneyBalance" class="text-2xl font-bold text-ink mt-1.5">RM 0.00</p>
+              <p id="dashMoneySummary" class="text-xs text-muted mt-1">In: RM 0.00 · Out: RM 0.00</p>
+            </div>
+            <button type="button" data-goto="money" class="self-start text-xs font-medium text-accent hover:underline">Manage Money</button>
+          </div>
+        </div>
+
+        <!-- Upcoming Weekly & Monthly Highlights -->
+        <div class="rounded-2xl bg-card border border-line p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-ink">Upcoming Weekly & Monthly Highlights</h3>
+            <button type="button" data-goto="planner" class="text-xs font-medium text-accent hover:underline">Open Planner</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-surface border border-line p-3.5 space-y-2">
+              <p class="text-[11px] font-medium text-muted uppercase tracking-wider">Weekly Tasks</p>
+              <ul id="dashWeeklyHighlights" class="space-y-1.5 text-xs text-ink"></ul>
+            </div>
+            <div class="rounded-xl bg-surface border border-line p-3.5 space-y-2">
+              <p class="text-[11px] font-medium text-muted uppercase tracking-wider">Monthly Tasks</p>
+              <ul id="dashMonthlyHighlights" class="space-y-1.5 text-xs text-ink"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Motivation Quote -->
+        <div class="rounded-2xl bg-card border border-line p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <span id="dashQuoteKind" class="text-[11px] font-medium text-muted uppercase tracking-wider">Encourage</span>
+            <p id="dashQuoteText" class="text-sm font-medium text-ink leading-relaxed"></p>
+          </div>
+          <button type="button" id="dashNextQuoteBtn" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink shrink-0 transition-colors">
+            Next quote
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 2. TO-DO LIST                                         -->
+      <!-- ===================================================== -->
+      <section id="tab-todos" class="view-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-ink">To-Do List</h2>
+            <p class="text-xs text-muted">Tasks sync two-way with your Weekly & Monthly Planner by date.</p>
+          </div>
+          <button type="button" id="testToneBtn" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-card hover:bg-gray-50 border border-line text-xs font-medium text-ink transition-colors">
+            Test tone
+          </button>
+        </div>
+
+        <form id="todoForm" class="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="todoFormLabel" class="text-xs font-semibold text-ink">New task</span>
+            <button type="button" id="cancelEditTodoBtn" class="hidden text-xs text-muted hover:text-ink">Cancel edit</button>
+          </div>
+
+          <div class="space-y-1">
+            <input id="todoTitleInput" type="text" required placeholder="What needs to be done? (e.g., Pay bills next month)" class="w-full rounded-xl bg-surface border border-line px-3.5 py-2.5 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+            <p id="todoSmartHint" class="hidden text-[11px] font-medium text-accent px-1"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="todoDateInput" class="block text-[11px] font-medium text-muted mb-1">Date</label>
+              <input id="todoDateInput" type="date" required class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent" />
+              <p id="todoDateDayPreview" class="text-[11px] font-semibold text-accent mt-1"></p>
+            </div>
+            <div>
+              <label for="todoTimeInput" class="block text-[11px] font-medium text-muted mb-1">Time</label>
+              <input id="todoTimeInput" type="time" value="17:00" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent" />
+            </div>
+            <div>
+              <label for="todoScopeSelect" class="block text-[11px] font-medium text-muted mb-1">Scope</label>
+              <select id="todoScopeSelect" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-medium text-ink focus:outline-none focus:border-accent">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" id="todoSubmitBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+              Add task
+            </button>
+          </div>
+        </form>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
+          <button type="button" data-todo-filter="all" class="todo-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">All</button>
+          <button type="button" data-todo-filter="daily" class="todo-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">Daily</button>
+          <button type="button" data-todo-filter="weekly" class="todo-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">Weekly</button>
+          <button type="button" data-todo-filter="monthly" class="todo-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">Monthly</button>
+          <button type="button" data-todo-filter="overdue" class="todo-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">Overdue</button>
+          <button type="button" data-todo-filter="done" class="todo-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">Completed</button>
+        </div>
+
+        <div id="todoListContainer" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 3. WEEKLY & MONTHLY PLANNER                           -->
+      <!-- ===================================================== -->
+      <section id="tab-planner" class="view-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-ink">Planner</h2>
+            <p class="text-xs text-muted">Two-way synced with your To-Do List by exact date.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-card border border-line p-1 self-start">
+            <button type="button" id="plannerWeekBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Weekly</button>
+            <button type="button" id="plannerMonthBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Monthly</button>
+          </div>
+        </div>
+
+        <!-- Weekly View -->
+        <div id="weeklyView" class="space-y-4">
+          <div class="rounded-2xl bg-card border border-line p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 id="weekRangeTitle" class="text-sm font-semibold text-ink"></h3>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="weekPrevBtn" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink">Prev</button>
+              <button type="button" id="weekTodayBtn" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink">This Week</button>
+              <button type="button" id="weekNextBtn" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink">Next</button>
+            </div>
+          </div>
+          <div id="weekDaysGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- Monthly View -->
+        <div id="monthlyView" class="hidden space-y-5">
+          <div class="rounded-2xl bg-card border border-line p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 id="monthTitleLabel" class="text-sm font-semibold text-ink"></h3>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="monthPrevBtn" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink">Prev</button>
+              <button type="button" id="monthTodayBtn" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink">This Month</button>
+              <button type="button" id="monthNextBtn" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink">Next</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-card border border-line p-3.5 sm:p-5 space-y-2">
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-muted pb-1">
+              <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+            </div>
+            <div id="monthCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <div id="monthSelectedPanel" class="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 id="selectedDateHeading" class="text-sm font-bold text-ink">Select a date</h4>
+                <p id="selectedDateCountText" class="text-xs text-muted">0 tasks</p>
+              </div>
+              <span id="selectedDateTodayBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-accent border border-indigo-200">Today</span>
+            </div>
+
+            <div id="selectedDateTasksList" class="space-y-2"></div>
+
+            <form id="monthQuickAddForm" class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-line">
+              <input id="monthQuickTitleInput" type="text" required placeholder="Add task for this date..." class="flex-1 rounded-xl bg-surface border border-line px-3.5 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+              <input id="monthQuickTimeInput" type="time" value="09:00" class="rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent" />
+              <select id="monthQuickScopeSelect" class="rounded-xl bg-surface border border-line px-3 py-2 text-xs font-medium text-ink focus:outline-none focus:border-accent">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly" selected>Monthly</option>
+              </select>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition-colors">
+                + Add
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 4. HABITS TRACKER                                     -->
+      <!-- ===================================================== -->
+      <section id="tab-habits" class="view-panel hidden space-y-6">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-ink">Habits</h2>
+            <p class="text-xs text-muted">Add, edit, toggle active/archive, and build daily streaks.</p>
+          </div>
+          <span id="habitSummaryPill" class="text-xs font-medium text-muted">0 active</span>
+        </div>
+
+        <form id="habitForm" class="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="habitFormLabel" class="text-xs font-semibold text-ink">New habit</span>
+            <button type="button" id="cancelEditHabitBtn" class="hidden text-xs text-muted hover:text-ink">Cancel</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="habitTitleInput" type="text" required placeholder="e.g., Morning walk, Read 10 pages..." class="flex-1 rounded-xl bg-surface border border-line px-3.5 py-2.5 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+            <button type="submit" id="habitSubmitBtn" class="px-4 py-2.5 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition-colors">
+              Save habit
+            </button>
+          </div>
+        </form>
+
+        <div id="habitListContainer" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 5. QURAN / JUZUK TRACKER                              -->
+      <!-- ===================================================== -->
+      <section id="tab-quran" class="view-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-ink">Quran</h2>
+            <p class="text-xs text-muted">Dedicated Juzuk 1–30 tracker, checkpoint, daily target & streak.</p>
+          </div>
+          <span id="quranStatsPill" class="text-xs font-medium text-muted">0 / 30 done · 0d streak</span>
+        </div>
+
+        <form id="quranForm" class="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="quranJuzukInput" class="block text-xs font-medium text-muted mb-1">Current Juzuk (1–30)</label>
+              <input id="quranJuzukInput" type="number" min="1" max="30" required class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent" />
+            </div>
+            <div>
+              <label for="quranLocationInput" class="block text-xs font-medium text-muted mb-1">Page / Ayah</label>
+              <input id="quranLocationInput" type="text" placeholder="e.g., Page 14 · Ayah 95" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+            </div>
+            <div>
+              <label for="quranTargetInput" class="block text-xs font-medium text-muted mb-1">Daily target</label>
+              <input id="quranTargetInput" type="text" placeholder="e.g., 4 pages / day" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+            </div>
+            <div>
+              <label for="quranNoteInput" class="block text-xs font-medium text-muted mb-1">Checkpoint note</label>
+              <input id="quranNoteInput" type="text" placeholder="Optional note..." class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="quranCheckInBtn" class="px-3.5 py-2 rounded-xl bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink transition-colors">
+              Mark today read
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+              Save checkpoint
+            </button>
+          </div>
+        </form>
+
+        <div class="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-ink uppercase tracking-wider">Juzuk 1 – 30</h3>
+            <span class="text-[11px] text-muted">Tap to cycle: Not Started → Reading → Done</span>
+          </div>
+          <div id="juzukGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 6. MONEY TRACK & PLAN                                 -->
+      <!-- ===================================================== -->
+      <section id="tab-money" class="view-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-ink">Money</h2>
+            <p class="text-xs text-muted">Manage initial/current balance, transactions, and category budgets.</p>
+          </div>
+          <button type="button" id="openBalanceModalBtn" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+            Edit balance
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="rounded-2xl bg-card border border-line p-4">
+            <p class="text-xs text-muted">Current balance</p>
+            <p id="moneyCurrentBalance" class="text-xl font-bold text-ink mt-1">RM 0.00</p>
+          </div>
+          <div class="rounded-2xl bg-card border border-line p-4">
+            <p class="text-xs text-muted">Initial balance</p>
+            <p id="moneyOpeningBalance" class="text-xl font-bold text-ink mt-1">RM 0.00</p>
+          </div>
+          <div class="rounded-2xl bg-card border border-line p-4">
+            <p class="text-xs text-muted">Income / Expense</p>
+            <p id="moneyInOutText" class="text-sm font-semibold text-ink mt-2">In: RM 0.00 · Out: RM 0.00</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 class="text-xs font-semibold text-ink uppercase tracking-wider">Category budgets</h3>
+            <form id="addCategoryForm" class="flex items-center gap-2">
+              <input id="newCatNameInput" type="text" required placeholder="Category" class="w-28 sm:w-32 rounded-xl bg-surface border border-line px-2.5 py-1.5 text-xs text-ink placeholder-muted focus:outline-none focus:border-accent" />
+              <input id="newCatBudgetInput" type="number" step="1" min="0" required placeholder="Limit" class="w-20 rounded-xl bg-surface border border-line px-2.5 py-1.5 text-xs text-ink placeholder-muted focus:outline-none focus:border-accent" />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink">Add</button>
+            </form>
+          </div>
+          <div id="moneyBudgetsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <form id="txForm" class="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="txFormLabel" class="text-xs font-semibold text-ink">Record transaction</span>
+            <button type="button" id="cancelEditTxBtn" class="hidden text-xs text-muted hover:text-ink">Cancel</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select id="txTypeSelect" class="rounded-xl bg-surface border border-line px-3 py-2 text-xs font-medium text-ink focus:outline-none focus:border-accent">
+              <option value="expense">Expense (-)</option>
+              <option value="income">Income (+)</option>
+            </select>
+            <input id="txAmountInput" type="number" step="0.01" min="0.01" required placeholder="Amount (RM)" class="rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+            <select id="txCategorySelect" class="rounded-xl bg-surface border border-line px-3 py-2 text-xs font-medium text-ink focus:outline-none focus:border-accent"></select>
+            <input id="txDateInput" type="date" required class="rounded-xl bg-surface border border-line px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent" />
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="txNoteInput" type="text" placeholder="Note (optional)" class="flex-1 rounded-xl bg-surface border border-line px-3.5 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+            <button type="submit" id="txSubmitBtn" class="px-4 py-2 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition-colors">
+              Save transaction
+            </button>
+          </div>
+        </form>
+
+        <div id="txListContainer" class="space-y-2"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 7. NOTES & REFLECTION                                 -->
+      <!-- ===================================================== -->
+      <section id="tab-notes" class="view-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-ink">Notes & Reflection</h2>
+            <p class="text-xs text-muted">Daily life lessons & takeaways separated from quick notes & ideas.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-card border border-line p-1 self-start">
+            <button type="button" id="notesSubReflectionBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Daily Reflection</button>
+            <button type="button" id="notesSubNotesBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Notes</button>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 1: Daily Reflection -->
+        <div id="notesReflectionView" class="space-y-5">
+          <form id="reflectionForm" class="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span id="reflectionFormLabel" class="text-xs font-semibold text-ink uppercase tracking-wider">Daily Reflection</span>
+                <p id="reflectionDatePreview" class="text-[11px] font-medium text-accent mt-0.5"></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="reflectionSavedBadge" class="hidden text-xs font-medium text-emerald-700">Saved ✓</span>
+                <button type="button" id="cancelEditReflectionBtn" class="hidden text-xs text-muted hover:text-ink">Cancel</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="wentWellInput" class="block text-xs text-muted mb-1">What went well</label>
+                <textarea id="wentWellInput" rows="2" placeholder="Wins, gratitude, or positive moments..." class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent"></textarea>
+              </div>
+              <div>
+                <label for="improveTomorrowInput" class="block text-xs text-muted mb-1">What to improve tomorrow</label>
+                <textarea id="improveTomorrowInput" rows="2" placeholder="One practical adjustment for tomorrow..." class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent"></textarea>
+              </div>
+            </div>
+
+            <div>
+              <label for="lifeLessonInput" class="block text-xs text-muted mb-1">Life lessons & takeaways</label>
+              <textarea id="lifeLessonInput" rows="2" placeholder="What did life teach you today?" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent"></textarea>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" id="saveReflectionBtn" class="px-4 py-2 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+                Save reflection
+              </button>
+            </div>
+          </form>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-ink uppercase tracking-wider">Saved Reflections</h3>
+              <span id="reflectionsCountPill" class="text-[11px] text-muted">0 entries</span>
+            </div>
+            <div id="reflectionsListContainer" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 2: Free Notes -->
+        <div id="notesFreeView" class="hidden space-y-5">
+          <form id="noteForm" class="rounded-2xl bg-card border border-line p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span id="noteFormLabel" class="text-xs font-semibold text-ink uppercase tracking-wider">New note</span>
+                <p id="noteDatePreview" class="text-[11px] font-medium text-accent mt-0.5"></p>
+              </div>
+              <button type="button" id="cancelEditNoteBtn" class="hidden text-xs text-muted hover:text-ink">Cancel</button>
+            </div>
+            <input id="noteTitleInput" type="text" required placeholder="Title" class="w-full rounded-xl bg-surface border border-line px-3.5 py-2 text-sm font-medium text-ink placeholder-muted focus:outline-none focus:border-accent" />
+            <textarea id="noteBodyInput" rows="3" required placeholder="Ideas, references, thoughts, or anything to remember..." class="w-full rounded-xl bg-surface border border-line px-3.5 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" id="noteSubmitBtn" class="px-4 py-2 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+                Save note
+              </button>
+            </div>
+          </form>
+
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <input id="noteSearchInput" type="search" placeholder="Search notes..." class="w-full sm:w-64 rounded-xl bg-card border border-line px-3.5 py-2 text-xs text-ink placeholder-muted focus:outline-none focus:border-accent" />
+              <span id="notesCountPill" class="text-[11px] text-muted">0 notes</span>
+            </div>
+            <div id="notesListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 8. QUOTES                                             -->
+      <!-- ===================================================== -->
+      <section id="tab-quotes" class="view-panel hidden space-y-6">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-ink">Quotes</h2>
+            <p class="text-xs text-muted">Encourage & wake-up call reminders.</p>
+          </div>
+          <button type="button" id="shuffleQuoteBtn" class="px-3.5 py-2 rounded-xl bg-card hover:bg-gray-50 border border-line text-xs font-medium text-ink transition-colors">
+            Random
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-card border border-line p-6 text-center space-y-2">
+          <p id="spotlightQuoteText" class="text-base sm:text-lg font-semibold text-ink leading-relaxed"></p>
+          <span id="spotlightQuoteTag" class="inline-block text-[11px] font-medium text-muted uppercase tracking-wider"></span>
+        </div>
+
+        <form id="quoteForm" class="rounded-2xl bg-card border border-line p-4 sm:p-5 flex flex-col sm:flex-row gap-3">
+          <input id="quoteInput" type="text" required placeholder="Add a custom quote..." class="flex-1 rounded-xl bg-surface border border-line px-3.5 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+          <select id="quoteKindSelect" class="rounded-xl bg-surface border border-line px-3 py-2 text-xs font-medium text-ink focus:outline-none focus:border-accent">
+            <option value="encourage">Encourage</option>
+            <option value="wakeup">Wake-up call</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition-colors">
+            Add
+          </button>
+        </form>
+
+        <div id="quotesListContainer" class="space-y-2"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR                              -->
+  <!-- ========================================================= -->
+  <nav id="mobileNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-md border-t border-line px-1 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
+    <div class="grid grid-cols-8 gap-0.5">
+      <button type="button" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-medium transition-colors">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+        <span>Home</span>
+      </button>
+
+      <button type="button" data-tab="todos" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-medium transition-colors">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>To-Do</span>
+        <span id="badgeOverdueMobile" class="hidden absolute top-0.5 right-1 w-3.5 h-3.5 text-[8px] font-semibold bg-red-600 text-white rounded-full flex items-center justify-center">0</span>
+      </button>
+
+      <button type="button" data-tab="planner" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-medium transition-colors">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+        <span>Plan</span>
+      </button>
+
+      <button type="button" data-tab="habits" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-medium transition-colors">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0"/></svg>
+        <span>Habits</span>
+      </button>
+
+      <button type="button" data-tab="quran" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-medium transition-colors">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+        <span>Quran</span>
+      </button>
+
+      <button type="button" data-tab="money" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-medium transition-colors">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Money</span>
+      </button>
+
+      <button type="button" data-tab="notes" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-medium transition-colors">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+        <span>Notes</span>
+      </button>
+
+      <button type="button" data-tab="quotes" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-medium transition-colors">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+        <span>Quotes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: EDIT INITIAL / CURRENT BALANCE                   -->
+  <!-- ========================================================= -->
+  <div id="balanceModal" class="modal-overlay hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-card border border-line rounded-2xl p-5 w-full max-w-sm space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-ink">Edit balance</h3>
+        <button type="button" id="closeBalanceModalBtn" class="text-muted hover:text-ink text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-muted">Current balance = Initial balance + Income &minus; Expense.</p>
+
+      <div class="space-y-3">
+        <div class="rounded-xl bg-surface border border-line p-3 space-y-2">
+          <label for="openingBalInput" class="block text-xs font-medium text-ink">Initial balance (RM)</label>
+          <div class="flex gap-2">
+            <input id="openingBalInput" type="number" step="0.01" class="flex-1 rounded-xl bg-card border border-line px-3 py-1.5 text-sm font-semibold text-ink focus:outline-none focus:border-accent" />
+            <button type="button" id="saveOpeningBalBtn" class="px-3 py-1.5 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold">Save</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-surface border border-line p-3 space-y-2">
+          <label for="targetBalInput" class="block text-xs font-medium text-ink">Adjust current balance to (RM)</label>
+          <div class="flex gap-2">
+            <input id="targetBalInput" type="number" step="0.01" class="flex-1 rounded-xl bg-card border border-line px-3 py-1.5 text-sm font-semibold text-ink focus:outline-none focus:border-accent" />
+            <button type="button" id="adjustCurrentBalBtn" class="px-3 py-1.5 rounded-xl bg-accent hover:bg-indigo-900 text-white text-xs font-semibold">Adjust</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: QUICK ADD TASK (WEEKLY PLANNER)                  -->
+  <!-- ========================================================= -->
+  <div id="quickDayTaskModal" class="modal-overlay hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="quickDayTaskForm" class="bg-card border border-line rounded-2xl p-5 w-full max-w-sm space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-ink">Add task</h3>
+          <p id="quickDayModalDateLabel" class="text-xs text-accent font-medium"></p>
+        </div>
+        <button type="button" id="closeQuickDayModalBtn" class="text-muted hover:text-ink text-xl leading-none">&times;</button>
+      </div>
+      <input id="quickDayTitleInput" type="text" required placeholder="Task title..." class="w-full rounded-xl bg-surface border border-line px-3.5 py-2.5 text-sm text-ink placeholder-muted focus:outline-none focus:border-accent" />
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="quickDayTimeInput" class="block text-[11px] font-medium text-muted mb-1">Time</label>
+          <input id="quickDayTimeInput" type="time" value="09:00" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label for="quickDayScopeSelect" class="block text-[11px] font-medium text-muted mb-1">Scope</label>
+          <select id="quickDayScopeSelect" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm text-ink focus:outline-none focus:border-accent">
+            <option value="daily">Daily</option>
+            <option value="weekly" selected>Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelQuickDayBtn" class="px-3.5 py-2 rounded-xl bg-surface border border-line text-xs font-medium text-ink">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold">Add task</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: JSON BACKUP & RESTORE                            -->
+  <!-- ========================================================= -->
+  <div id="backupModal" class="modal-overlay hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-card border border-line rounded-2xl p-5 w-full max-w-sm space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-ink">Backup & Restore</h3>
+        <button type="button" id="closeBackupModalBtn" class="text-muted hover:text-ink text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed">
+        All data is stored locally in your browser. Export a JSON backup file or restore from a saved file.
+      </p>
+      <div class="flex flex-col gap-2">
+        <button type="button" class="export-backup-btn w-full py-2 rounded-xl bg-brand hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+          Export JSON
+        </button>
+        <label class="w-full py-2 rounded-xl bg-surface hover:bg-gray-100 border border-line text-ink text-xs font-semibold text-center cursor-pointer transition-colors">
+          Import JSON
+          <input type="file" accept=".json,application/json" class="import-backup-input hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC (SAFE DOMContentLoaded + DELEGATION)    -->
+  <!-- ========================================================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_KEY = 'yournal_clean_v3';
+      const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const MON_SUN_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function parseIsoLocal(iso) {
+        if (!iso || typeof iso !== 'string') return new Date();
+        const parts = iso.split('-').map(Number);
+        return new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1);
+      }
+
+      function toIsoDate(dt) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function todayIso(offsetDays = 0) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() + offsetDays);
+        return toIsoDate(dt);
+      }
+
+      function formatDayDate(iso) {
+        const dt = parseIsoLocal(iso);
+        return `${SHORT_DAYS[dt.getDay()]}, ${SHORT_MONTHS[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`;
+      }
+
+      function formatFullTimestamp(dateObj = new Date()) {
+        const day = SHORT_DAYS[dateObj.getDay()];
+        const mon = SHORT_MONTHS[dateObj.getMonth()];
+        const d = dateObj.getDate();
+        const y = dateObj.getFullYear();
+        const time = dateObj.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        return `${day}, ${mon} ${d}, ${y} • ${time}`;
+      }
+
+      function getWeekMonday(offset = 0) {
+        const dt = new Date();
+        dt.setHours(0, 0, 0, 0);
+        const day = dt.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        dt.setDate(dt.getDate() + diff + offset * 7);
+        return dt;
+      }
+
+      function formatRM(num) {
+        const val = Number(num) || 0;
+        return `RM ${val.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, ch => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      function defaultJuzuks() {
+        return Array.from({ length: 30 }, (_, idx) => ({
+          juzuk: idx + 1,
+          status: idx === 0 ? 'reading' : 'not_started'
+        }));
+      }
+
+      function createInitialState() {
+        const today = todayIso(0);
+        return {
+          todos: [
+            {
+              id: 't_init_1',
+              title: 'Review today priorities',
+              date: today,
+              time: '09:00',
+              scope: 'daily',
+              done: false,
+              alerted: false
+            }
+          ],
+          habits: [
+            { id: 'h1', title: 'Morning walk or stretch', active: true, streak: 1, bestStreak: 1, lastDone: null },
+            { id: 'h2', title: 'Drink 2L water', active: true, streak: 0, bestStreak: 0, lastDone: null }
+          ],
+          quran: {
+            currentJuzuk: 1,
+            location: 'Page 1',
+            target: '4 pages / day',
+            note: '',
+            streak: 0,
+            lastReadDate: null,
+            juzuks: defaultJuzuks()
+          },
+          money: {
+            openingBalance: 0,
+            budgets: {
+              'Essentials': 500,
+              'Bills': 400,
+              'Savings': 300,
+              'Daily': 300
+            },
+            transactions: []
+          },
+          notes: [],
+          reflections: [],
+          quotes: [
+            { id: 'q1', text: 'Small daily actions compound into quiet momentum.', kind: 'encourage' },
+            { id: 'q2', text: 'Clarity comes from doing the next simple step.', kind: 'encourage' },
+            { id: 'q3', text: 'An overdue task is just a decision waiting to be made.', kind: 'wakeup' },
+            { id: 'q4', text: 'Do not negotiate with delay—finish what you planned.', kind: 'wakeup' }
+          ],
+          muted: false,
+          lastToneAt: 0
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          const def = createInitialState();
+          const mergedJuzuks = defaultJuzuks().map(d => {
+            const found = Array.isArray(parsed?.quran?.juzuks)
+              ? parsed.quran.juzuks.find(x => Number(x.juzuk) === d.juzuk)
+              : null;
+            return found ? { ...d, ...found } : d;
+          });
+          return {
+            ...def,
+            ...parsed,
+            todos: Array.isArray(parsed.todos) ? parsed.todos : def.todos,
+            habits: Array.isArray(parsed.habits) ? parsed.habits : def.habits,
+            notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+            reflections: Array.isArray(parsed.reflections) ? parsed.reflections : [],
+            quotes: Array.isArray(parsed.quotes) ? parsed.quotes : def.quotes,
+            quran: { ...def.quran, ...(parsed.quran || {}), juzuks: mergedJuzuks },
+            money: {
+              openingBalance: Number(parsed?.money?.openingBalance) || 0,
+              budgets: (parsed?.money?.budgets && typeof parsed.money.budgets === 'object')
+                ? parsed.money.budgets
+                : def.money.budgets,
+              transactions: Array.isArray(parsed?.money?.transactions) ? parsed.money.transactions : []
+            }
+          };
+        } catch (err) {
+          return createInitialState();
+        }
+      }
+
+      let state = loadState();
+      let activeTab = 'dashboard';
+      let todoFilter = 'all';
+      let plannerMode = 'weekly';
+      let weekOffset = 0;
+      let monthOffset = 0;
+      let selectedMonthDate = todayIso(0);
+      let quickDayModalDate = null;
+      let editingTodoId = null;
+      let editingHabitId = null;
+      let editingTxId = null;
+      let editingNoteId = null;
+      let editingReflectionId = null;
+      let notesSubTab = 'reflection';
+      let dashQuote = null;
+      let spotlightQuote = null;
+      let smartShiftApplied = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Unable to save to localStorage.', 'error');
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const area = $('toastArea');
+        if (!area) return;
+        const el = document.createElement('div');
+        const tone = type === 'error'
+          ? 'bg-red-600 text-white border-red-700'
+          : 'bg-brand text-white border-slate-700';
+        el.className = `pointer-events-none px-3.5 py-2 rounded-xl border text-xs font-medium shadow-md transition-opacity duration-300 ${tone}`;
+        el.textContent = message;
+        area.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 250);
+        }, 2200);
+      }
+
+      function playAlertTone(force = false) {
+        if (!force && state.muted) return;
+        const now = Date.now();
+        if (!force && now - (state.lastToneAt || 0) < 30000) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.25);
+          state.lastToneAt = now;
+          saveState();
+        } catch (err) {}
+      }
+
+      function isTodoOverdue(todo) {
+        if (todo.done || !todo.date) return false;
+        const dt = parseIsoLocal(todo.date);
+        const [hh, mm] = (todo.time || '23:59').split(':').map(Number);
+        dt.setHours(Number.isNaN(hh) ? 23 : hh, Number.isNaN(mm) ? 59 : mm, 0, 0);
+        return dt.getTime() < Date.now();
+      }
+
+      function updateTodoDatePreview() {
+        const inp = $('todoDateInput');
+        const prev = $('todoDateDayPreview');
+        if (inp && prev && inp.value) {
+          prev.textContent = formatDayDate(inp.value);
+        }
+      }
+
+      function updateHeaderClock() {
+        const now = new Date();
+        const hd = $('headerDate');
+        if (hd) {
+          hd.textContent = now.toLocaleDateString('en-US', {
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+          });
+        }
+        const dc = $('desktopClock');
+        if (dc) {
+          dc.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+      }
+
+      function navigateTo(tab, overrideFilter = null) {
+        activeTab = tab;
+        if (overrideFilter) todoFilter = overrideFilter;
+
+        document.querySelectorAll('.view-panel').forEach(sec => sec.classList.add('hidden'));
+        const panel = $(`tab-${tab}`);
+        if (panel) panel.classList.remove('hidden');
+
+        const titles = {
+          dashboard: 'Home',
+          todos: 'To-Do List',
+          planner: 'Planner',
+          habits: 'Habits',
+          quran: 'Quran',
+          money: 'Money',
+          notes: 'Notes & Reflection',
+          quotes: 'Quotes'
+        };
+        const ht = $('headerTitle');
+        if (ht) ht.textContent = titles[tab] || 'Yournal';
+
+        document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
+          const isAct = btn.dataset.tab === tab;
+          btn.className = `desktop-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors ${
+            isAct ? 'bg-brand text-white' : 'text-muted hover:text-ink hover:bg-surface'
+          }`;
+        });
+
+        document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+          const isAct = btn.dataset.tab === tab;
+          btn.className = `mobile-nav-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-medium transition-colors ${
+            isAct ? 'text-accent bg-indigo-50/80' : 'text-muted hover:text-ink'
+          }`;
+        });
+
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderSoundButtons() {
+        document.querySelectorAll('.sound-toggle-btn').forEach(btn => {
+          if (state.muted) {
+            btn.textContent = 'Tone off';
+            btn.className = 'sound-toggle-btn px-2.5 py-1 rounded-xl text-xs font-medium bg-surface text-muted border border-line hover:text-ink transition-colors';
+          } else {
+            btn.textContent = 'Tone on';
+            btn.className = 'sound-toggle-btn px-2.5 py-1 rounded-xl text-xs font-medium bg-indigo-50/80 text-accent border border-indigo-200/80 hover:bg-indigo-100/80 transition-colors';
+          }
+        });
+      }
+
+      function getMoneySummary() {
+        const opening = Number(state.money.openingBalance) || 0;
+        let income = 0;
+        let expense = 0;
+        const spentMap = {};
+        Object.keys(state.money.budgets || {}).forEach(k => { spentMap[k] = 0; });
+
+        (state.money.transactions || []).forEach(tx => {
+          const amt = Number(tx.amount) || 0;
+          if (tx.type === 'income') income += amt;
+          else {
+            expense += amt;
+            spentMap[tx.category] = (spentMap[tx.category] || 0) + amt;
+          }
+        });
+
+        const totalBudget = Object.values(state.money.budgets || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+        return { opening, income, expense, balance: opening + income - expense, spentMap, totalBudget };
+      }
+
+      function renderDashboard() {
+        const today = todayIso(0);
+        const overdue = state.todos.filter(isTodoOverdue);
+
+        const bd = $('badgeOverdueDesktop');
+        const bm = $('badgeOverdueMobile');
+        if (bd && bm) {
+          if (overdue.length > 0) {
+            bd.textContent = overdue.length; bd.classList.remove('hidden');
+            bm.textContent = overdue.length; bm.classList.remove('hidden');
+          } else {
+            bd.classList.add('hidden'); bm.classList.add('hidden');
+          }
+        }
+
+        const banner = $('dashboardOverdueBanner');
+        if (banner) {
+          if (overdue.length > 0) {
+            banner.classList.remove('hidden');
+            $('dashboardOverdueCount').textContent = overdue.length;
+            $('dashboardOverdueList').textContent = overdue.map(t => `${t.title} (${formatDayDate(t.date)} · ${t.time})`).join(', ');
+          } else {
+            banner.classList.add('hidden');
+          }
+        }
+
+        const todayTodos = state.todos.filter(t => t.date === today);
+        const doneTodayTodos = todayTodos.filter(t => t.done).length;
+        const pct = todayTodos.length ? Math.round((doneTodayTodos / todayTodos.length) * 100) : 0;
+        $('dashTodoCount').textContent = `${doneTodayTodos} / ${todayTodos.length}`;
+        $('dashTodoPct').textContent = `${pct}%`;
+        $('dashTodoBar').style.width = `${pct}%`;
+
+        const activeHabits = state.habits.filter(h => h.active);
+        const doneHabits = activeHabits.filter(h => h.lastDone === today).length;
+        const topStreak = activeHabits.reduce((m, h) => Math.max(m, Number(h.streak) || 0), 0);
+        $('dashHabitCount').textContent = `${doneHabits} / ${activeHabits.length}`;
+        $('dashHabitStreak').textContent = `${topStreak}d streak`;
+
+        $('dashQuranJuzuk').textContent = state.quran.currentJuzuk || 1;
+        const cp = [state.quran.location, state.quran.note].filter(Boolean).join(' · ');
+        $('dashQuranCheckpoint').textContent = `Checkpoint: Juzuk ${state.quran.currentJuzuk || 1}${cp ? ` · ${cp}` : ''}`;
+        const qTodayEl = $('dashQuranToday');
+        if (state.quran.lastReadDate === today) {
+          qTodayEl.textContent = 'Read today';
+          qTodayEl.className = 'text-xs font-medium text-emerald-700';
+        } else {
+          qTodayEl.textContent = 'Not logged';
+          qTodayEl.className = 'text-xs text-muted';
+        }
+
+        const ms = getMoneySummary();
+        $('dashMoneyBalance').textContent = formatRM(ms.balance);
+        $('dashMoneyBalance').className = `text-2xl font-bold mt-1.5 ${ms.balance < 0 ? 'text-red-600' : 'text-ink'}`;
+        $('dashMoneyBudget').textContent = `Budget: ${formatRM(ms.totalBudget)}`;
+        $('dashMoneySummary').textContent = `In: ${formatRM(ms.income)} · Out: ${formatRM(ms.expense)}`;
+
+        const weeklyList = state.todos.filter(t => t.scope === 'weekly' && !t.done).slice(0, 3);
+        const monthlyList = state.todos.filter(t => t.scope === 'monthly' && !t.done).slice(0, 3);
+        $('dashWeeklyHighlights').innerHTML = weeklyList.length
+          ? weeklyList.map(t => `<li class="flex items-center justify-between gap-2"><span class="truncate">• ${escapeHtml(t.title)}</span><span class="text-[11px] text-muted shrink-0">${formatDayDate(t.date)}</span></li>`).join('')
+          : '<li class="text-muted">No upcoming weekly tasks.</li>';
+        $('dashMonthlyHighlights').innerHTML = monthlyList.length
+          ? monthlyList.map(t => `<li class="flex items-center justify-between gap-2"><span class="truncate">• ${escapeHtml(t.title)}</span><span class="text-[11px] text-muted shrink-0">${formatDayDate(t.date)}</span></li>`).join('')
+          : '<li class="text-muted">No upcoming monthly tasks.</li>';
+
+        if (!dashQuote) {
+          const kind = overdue.length > 0 ? 'wakeup' : 'encourage';
+          dashQuote = state.quotes.find(q => q.kind === kind) || state.quotes[0] || { text: 'Stay steady today.', kind: 'encourage' };
+        }
+        $('dashQuoteKind').textContent = dashQuote.kind === 'wakeup' ? 'Wake-up call' : 'Encourage';
+        $('dashQuoteText').textContent = `“${dashQuote.text}”`;
+      }
+
+      function renderTodos() {
+        document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+          const isSel = btn.dataset.todoFilter === todoFilter;
+          btn.className = `todo-filter-btn px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0 ${
+            isSel ? 'bg-brand text-white' : 'bg-card text-muted hover:text-ink border border-line'
+          }`;
+        });
+
+        const items = state.todos.filter(t => {
+          if (todoFilter === 'daily') return t.scope === 'daily';
+          if (todoFilter === 'weekly') return t.scope === 'weekly';
+          if (todoFilter === 'monthly') return t.scope === 'monthly';
+          if (todoFilter === 'overdue') return isTodoOverdue(t);
+          if (todoFilter === 'done') return t.done;
+          return true;
+        }).sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          return `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`);
+        });
+
+        const container = $('todoListContainer');
+        if (!items.length) {
+          container.innerHTML = `<div class="rounded-2xl bg-card border border-line p-8 text-center text-xs text-muted">No tasks in this view.</div>`;
+          return;
+        }
+
+        container.innerHTML = items.map(t => {
+          const overdue = isTodoOverdue(t);
+          const scopeCls = t.scope === 'weekly'
+            ? 'bg-indigo-50 text-accent border-indigo-200'
+            : t.scope === 'monthly'
+              ? 'bg-slate-100 text-ink border-slate-300'
+              : 'bg-surface text-muted border-line';
+          return `
+            <div class="rounded-2xl border p-4 flex items-start justify-between gap-3 transition-colors ${
+              overdue ? 'bg-red-50/75 border-red-200' : 'bg-card border-line'
+            }">
+              <div class="flex items-start gap-3 min-w-0">
+                <input type="checkbox" ${t.done ? 'checked' : ''} data-action="toggle-todo" data-id="${escapeHtml(t.id)}" class="mt-0.5 w-4 h-4 rounded accent-slate-900 cursor-pointer shrink-0" />
+                <div class="min-w-0">
+                  <p class="text-sm font-medium ${t.done ? 'line-through text-muted' : 'text-ink'} break-words">${escapeHtml(t.title)}</p>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
+                    <span class="font-medium ${overdue ? 'text-red-700' : 'text-muted'}">${formatDayDate(t.date)}</span>
+                    <span class="text-muted">· ${escapeHtml(t.time || '09:00')}</span>
+                    <span class="px-1.5 py-0.5 rounded border text-[10px] font-medium capitalize ${scopeCls}">${escapeHtml(t.scope)}</span>
+                    ${overdue ? '<span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-semibold">Overdue</span>' : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-action="edit-todo" data-id="${escapeHtml(t.id)}" class="text-xs text-accent hover:underline">Edit</button>
+                <button type="button" data-action="delete-todo" data-id="${escapeHtml(t.id)}" class="text-muted hover:text-red-600 text-lg leading-none" title="Delete">&times;</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function resetTodoForm() {
+        editingTodoId = null;
+        smartShiftApplied = null;
+        $('todoFormLabel').textContent = 'New task';
+        $('todoTitleInput').value = '';
+        $('todoDateInput').value = todayIso(0);
+        $('todoTimeInput').value = '17:00';
+        $('todoScopeSelect').value = 'daily';
+        $('todoSubmitBtn').textContent = 'Add task';
+        $('cancelEditTodoBtn').classList.add('hidden');
+        $('todoSmartHint').classList.add('hidden');
+        updateTodoDatePreview();
+      }
+
+      function setPlannerMode(mode) {
+        plannerMode = mode;
+        const wBtn = $('plannerWeekBtn');
+        const mBtn = $('plannerMonthBtn');
+        const wView = $('weeklyView');
+        const mView = $('monthlyView');
+        if (mode === 'weekly') {
+          wBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-brand text-white transition-colors';
+          mBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-ink transition-colors';
+          wView.classList.remove('hidden'); mView.classList.add('hidden');
+        } else {
+          mBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-brand text-white transition-colors';
+          wBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-ink transition-colors';
+          mView.classList.remove('hidden'); wView.classList.add('hidden');
+        }
+        renderPlanner();
+      }
+
+      function renderPlanner() {
+        const todayKey = todayIso(0);
+        const monday = getWeekMonday(weekOffset);
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        $('weekRangeTitle').textContent =
+          `${SHORT_MONTHS[monday.getMonth()]} ${monday.getDate()} – ${SHORT_MONTHS[sunday.getMonth()]} ${sunday.getDate()}, ${sunday.getFullYear()}`;
+
+        $('weekDaysGrid').innerHTML = MON_SUN_LABELS.map((label, idx) => {
+          const dt = new Date(monday);
+          dt.setDate(monday.getDate() + idx);
+          const key = toIsoDate(dt);
+          const isToday = key === todayKey;
+          const dayTasks = state.todos.filter(t => t.date === key).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+          return `
+            <div class="rounded-2xl border p-4 flex flex-col justify-between gap-3 min-h-[140px] ${
+              isToday ? 'bg-indigo-50/40 border-indigo-300' : 'bg-card border-line'
+            }">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between border-b border-line pb-2">
+                  <div>
+                    <span class="text-xs font-bold ${isToday ? 'text-accent' : 'text-ink'}">${label}</span>
+                    <span class="text-xs text-muted ml-1">${SHORT_MONTHS[dt.getMonth()]} ${dt.getDate()}</span>
+                  </div>
+                  ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-accent text-[9px] font-semibold">Today</span>' : `<span class="text-[10px] text-muted">${dayTasks.length}</span>`}
+                </div>
+                <div class="space-y-1.5">
+                  ${dayTasks.length
+                    ? dayTasks.map(t => `
+                        <label class="flex items-start gap-2 text-xs cursor-pointer">
+                          <input type="checkbox" ${t.done ? 'checked' : ''} data-action="toggle-todo" data-id="${escapeHtml(t.id)}" class="mt-0.5 w-3.5 h-3.5 rounded accent-slate-900 shrink-0" />
+                          <span class="${t.done ? 'line-through text-muted' : 'text-ink'} leading-snug break-words">
+                            ${escapeHtml(t.title)}
+                            <span class="text-[10px] text-muted ml-1">${escapeHtml(t.time || '')}</span>
+                          </span>
+                        </label>
+                      `).join('')
+                    : '<p class="text-[11px] text-muted italic">No tasks</p>'
+                  }
+                </div>
+              </div>
+              <button type="button" data-action="open-quick-day" data-date="${key}" class="self-start text-[11px] font-semibold text-accent hover:underline pt-1">+ Add</button>
+            </div>
+          `;
+        }).join('');
+
+        const ref = new Date();
+        ref.setDate(1);
+        ref.setMonth(ref.getMonth() + monthOffset);
+        const year = ref.getFullYear();
+        const month = ref.getMonth();
+        $('monthTitleLabel').textContent = `${MONTH_NAMES[month]} ${year}`;
+
+        const firstJs = new Date(year, month, 1).getDay();
+        const pad = firstJs === 0 ? 6 : firstJs - 1;
+        const totalDays = new Date(year, month + 1, 0).getDate();
+
+        let cells = '';
+        for (let i = 0; i < pad; i++) {
+          cells += `<div class="rounded-xl bg-surface/60 min-h-[50px] sm:min-h-[64px]"></div>`;
+        }
+        for (let d = 1; d <= totalDays; d++) {
+          const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isToday = key === todayKey;
+          const isSelected = key === selectedMonthDate;
+          const tasksForDay = state.todos.filter(t => t.date === key);
+          const pendingCount = tasksForDay.filter(t => !t.done).length;
+          cells += `
+            <button type="button" data-action="select-month-date" data-date="${key}" class="rounded-xl border p-1.5 sm:p-2 min-h-[50px] sm:min-h-[64px] flex flex-col items-center justify-between transition-colors ${
+              isSelected
+                ? 'bg-brand text-white border-brand'
+                : isToday
+                  ? 'bg-indigo-50/80 border-indigo-300 text-accent'
+                  : 'bg-surface border-line text-ink hover:bg-card'
+            }">
+              <span class="text-xs font-semibold">${d}</span>
+              ${tasksForDay.length > 0
+                ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold ${
+                    isSelected
+                      ? 'bg-white/20 text-white'
+                      : pendingCount > 0
+                        ? 'bg-indigo-100 text-accent'
+                        : 'bg-emerald-100 text-emerald-800'
+                  }">${tasksForDay.length}</span>`
+                : `<span class="h-3"></span>`
+              }
+            </button>
+          `;
+        }
+        $('monthCalendarGrid').innerHTML = cells;
+
+        const selTasks = state.todos.filter(t => t.date === selectedMonthDate).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        $('selectedDateHeading').textContent = formatDayDate(selectedMonthDate);
+        $('selectedDateCountText').textContent = `${selTasks.length} ${selTasks.length === 1 ? 'task' : 'tasks'}`;
+        $('selectedDateTodayBadge').classList.toggle('hidden', selectedMonthDate !== todayKey);
+
+        $('selectedDateTasksList').innerHTML = selTasks.length
+          ? selTasks.map(t => `
+              <div class="rounded-xl bg-surface border border-line px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+                  <input type="checkbox" ${t.done ? 'checked' : ''} data-action="toggle-todo" data-id="${escapeHtml(t.id)}" class="w-4 h-4 rounded accent-slate-900 shrink-0" />
+                  <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-medium ${t.done ? 'line-through text-muted' : 'text-ink'} truncate">${escapeHtml(t.title)}</p>
+                    <p class="text-[10px] text-muted">${escapeHtml(t.time || '09:00')} · <span class="capitalize">${escapeHtml(t.scope)}</span></p>
+                  </div>
+                </label>
+                <button type="button" data-action="delete-todo" data-id="${escapeHtml(t.id)}" class="text-muted hover:text-red-600 text-lg leading-none shrink-0">&times;</button>
+              </div>
+            `).join('')
+          : '<p class="text-xs text-muted py-1">No tasks scheduled for this date yet.</p>';
+      }
+
+      function renderHabits() {
+        const today = todayIso(0);
+        const yesterday = todayIso(-1);
+        const activeCount = state.habits.filter(h => h.active).length;
+        $('habitSummaryPill').textContent = `${activeCount} active`;
+
+        const container = $('habitListContainer');
+        if (!state.habits.length) {
+          container.innerHTML = `<div class="rounded-2xl bg-card border border-line p-8 text-center text-xs text-muted">Add your first habit above.</div>`;
+          return;
+        }
+
+        container.innerHTML = state.habits.map(h => {
+          const doneToday = h.lastDone === today;
+          const streak = (h.lastDone === today || h.lastDone === yesterday) ? (Number(h.streak) || 0) : 0;
+          return `
+            <div class="rounded-2xl bg-card border border-line p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${!h.active ? 'opacity-60' : ''}">
+              <div class="flex items-center gap-3 min-w-0">
+                <input type="checkbox" ${h.active ? 'checked' : ''} data-action="toggle-habit-active" data-id="${escapeHtml(h.id)}" class="w-4 h-4 rounded accent-slate-900 cursor-pointer shrink-0" />
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-ink truncate">${escapeHtml(h.title)}</p>
+                  <p class="text-xs text-muted mt-0.5">${streak}d streak · ${h.active ? 'Active' : 'Archived'}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-action="checkin-habit" data-id="${escapeHtml(h.id)}" ${!h.active ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${
+                  doneToday ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-brand hover:bg-slate-800 text-white disabled:opacity-40'
+                }">
+                  ${doneToday ? 'Done today' : 'Check in'}
+                </button>
+                <button type="button" data-action="edit-habit" data-id="${escapeHtml(h.id)}" class="px-2.5 py-1.5 rounded-xl bg-surface hover:bg-gray-100 border border-line text-xs font-medium text-ink">Edit</button>
+                <button type="button" data-action="delete-habit" data-id="${escapeHtml(h.id)}" class="text-muted hover:text-red-600 text-lg leading-none px-1">&times;</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function resetHabitForm() {
+        editingHabitId = null;
+        $('habitFormLabel').textContent = 'New habit';
+        $('habitTitleInput').value = '';
+        $('habitSubmitBtn').textContent = 'Save habit';
+        $('cancelEditHabitBtn').classList.add('hidden');
+      }
+
+      function renderQuran() {
+        const today = todayIso(0);
+        const yesterday = todayIso(-1);
+        const doneCount = state.quran.juzuks.filter(j => j.status === 'done').length;
+        const qStreak = (state.quran.lastReadDate === today || state.quran.lastReadDate === yesterday) ? (Number(state.quran.streak) || 0) : 0;
+        $('quranStatsPill').textContent = `${doneCount} / 30 done · ${qStreak}d streak`;
+
+        if (document.activeElement !== $('quranJuzukInput')) $('quranJuzukInput').value = state.quran.currentJuzuk || 1;
+        if (document.activeElement !== $('quranLocationInput')) $('quranLocationInput').value = state.quran.location || '';
+        if (document.activeElement !== $('quranTargetInput')) $('quranTargetInput').value = state.quran.target || '';
+        if (document.activeElement !== $('quranNoteInput')) $('quranNoteInput').value = state.quran.note || '';
+
+        const checkBtn = $('quranCheckInBtn');
+        const readToday = state.quran.lastReadDate === today;
+        checkBtn.textContent = readToday ? 'Read today ✓' : 'Mark today read';
+        checkBtn.className = `px-3.5 py-2 rounded-xl text-xs font-medium transition-colors ${
+          readToday ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-surface hover:bg-gray-100 border border-line text-ink'
+        }`;
+
+        $('juzukGrid').innerHTML = state.quran.juzuks.map(j => {
+          let cls = 'bg-surface border-line text-muted';
+          let label = 'Not Started';
+          if (j.status === 'done') { cls = 'bg-emerald-50/80 border-emerald-200 text-emerald-900'; label = 'Done'; }
+          else if (j.status === 'reading') { cls = 'bg-indigo-50/80 border-indigo-200 text-accent'; label = 'Reading'; }
+          return `
+            <button type="button" data-action="cycle-juzuk" data-juzuk="${j.juzuk}" class="rounded-xl border p-2.5 text-left transition-colors ${cls}">
+              <p class="text-xs font-semibold">Juzuk ${j.juzuk}</p>
+              <p class="text-[10px] mt-0.5 opacity-80">${label}</p>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function syncCategorySelect() {
+        const sel = $('txCategorySelect');
+        if (!sel) return;
+        const prev = sel.value;
+        const keys = Object.keys(state.money.budgets || {});
+        sel.innerHTML = keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+        if (keys.includes(prev)) sel.value = prev;
+      }
+
+      function renderMoney() {
+        const ms = getMoneySummary();
+        $('moneyCurrentBalance').textContent = formatRM(ms.balance);
+        $('moneyCurrentBalance').className = `text-xl font-bold mt-1 ${ms.balance < 0 ? 'text-red-600' : 'text-ink'}`;
+        $('moneyOpeningBalance').textContent = formatRM(ms.opening);
+        $('moneyInOutText').textContent = `In: ${formatRM(ms.income)} · Out: ${formatRM(ms.expense)}`;
+
+        if (!$('txDateInput').value) $('txDateInput').value = todayIso(0);
+        syncCategorySelect();
+
+        const cats = Object.keys(state.money.budgets || {});
+        $('moneyBudgetsGrid').innerHTML = cats.map(cat => {
+          const limit = Number(state.money.budgets[cat]) || 0;
+          const spent = Number(ms.spentMap[cat]) || 0;
+          const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+          const over = limit > 0 && spent > limit;
+          return `
+            <div class="rounded-xl bg-surface border ${over ? 'border-red-300' : 'border-line'} p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-ink truncate">${escapeHtml(cat)}</span>
+                <button type="button" data-action="delete-category" data-cat="${escapeHtml(cat)}" class="text-muted hover:text-red-600 text-sm leading-none">&times;</button>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="${over ? 'text-red-700 font-medium' : 'text-muted'}">${formatRM(spent)}</span>
+                <div class="flex items-center gap-1">
+                  <span class="text-[11px] text-muted">/</span>
+                  <input type="number" step="1" min="0" value="${limit}" data-action="update-cat-limit" data-cat="${escapeHtml(cat)}" class="w-20 rounded-lg bg-card border border-line px-2 py-0.5 text-xs text-ink text-right" />
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-gray-200/80 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${over ? 'bg-red-500' : 'bg-accent'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const listEl = $('txListContainer');
+        if (!state.money.transactions.length) {
+          listEl.innerHTML = `<div class="rounded-2xl bg-card border border-line p-8 text-center text-xs text-muted">No transactions recorded yet.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = state.money.transactions.map(tx => {
+          const isIn = tx.type === 'income';
+          return `
+            <div class="rounded-2xl bg-card border border-line px-4 py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="font-medium text-ink">${escapeHtml(tx.category)}</span>
+                  <span class="text-muted">${formatDayDate(tx.date)}</span>
+                </div>
+                ${tx.note ? `<p class="text-xs text-muted truncate mt-0.5">${escapeHtml(tx.note)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="text-xs sm:text-sm font-semibold ${isIn ? 'text-emerald-700' : 'text-ink'}">${isIn ? '+' : '-'}${formatRM(tx.amount)}</span>
+                <button type="button" data-action="edit-tx" data-id="${escapeHtml(tx.id)}" class="text-xs text-accent hover:underline">Edit</button>
+                <button type="button" data-action="delete-tx" data-id="${escapeHtml(tx.id)}" class="text-muted hover:text-red-600 text-lg leading-none">&times;</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function resetTxForm() {
+        editingTxId = null;
+        $('txFormLabel').textContent = 'Record transaction';
+        $('txAmountInput').value = '';
+        $('txNoteInput').value = '';
+        $('txSubmitBtn').textContent = 'Save transaction';
+        $('cancelEditTxBtn').classList.add('hidden');
+      }
+
+      function setNotesSubTab(mode) {
+        notesSubTab = mode;
+        const rBtn = $('notesSubReflectionBtn');
+        const nBtn = $('notesSubNotesBtn');
+        const rView = $('notesReflectionView');
+        const nView = $('notesFreeView');
+        if (mode === 'reflection') {
+          rBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-brand text-white transition-colors';
+          nBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-ink transition-colors';
+          rView.classList.remove('hidden'); nView.classList.add('hidden');
+        } else {
+          nBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-brand text-white transition-colors';
+          rBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-ink transition-colors';
+          nView.classList.remove('hidden'); rView.classList.add('hidden');
+        }
+        renderNotes();
+      }
+
+      function updateNotesDatePreviews() {
+        const stamp = formatFullTimestamp(new Date());
+        if ($('reflectionDatePreview')) $('reflectionDatePreview').textContent = `Timestamp: ${stamp}`;
+        if ($('noteDatePreview')) $('noteDatePreview').textContent = `Timestamp: ${stamp}`;
+      }
+
+      function renderNotes() {
+        updateNotesDatePreviews();
+
+        const refs = Array.isArray(state.reflections) ? state.reflections : [];
+        $('reflectionsCountPill').textContent = `${refs.length} ${refs.length === 1 ? 'entry' : 'entries'}`;
+        $('reflectionsListContainer').innerHTML = refs.length
+          ? refs.map(r => `
+              <article class="rounded-2xl bg-card border border-line p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2 border-b border-line pb-2">
+                  <p class="text-[11px] font-semibold text-accent">${escapeHtml(r.timestamp || '')}</p>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" data-action="edit-reflection" data-id="${escapeHtml(r.id)}" class="text-xs text-accent hover:underline">Edit</button>
+                    <button type="button" data-action="delete-reflection" data-id="${escapeHtml(r.id)}" class="text-muted hover:text-red-600 text-lg leading-none" title="Delete">&times;</button>
+                  </div>
+                </div>
+                <div class="space-y-2 text-xs leading-relaxed">
+                  ${r.wentWell ? `<div><span class="font-semibold text-ink">What went well:</span> <span class="text-muted whitespace-pre-wrap break-words">${escapeHtml(r.wentWell)}</span></div>` : ''}
+                  ${r.improveTomorrow ? `<div><span class="font-semibold text-ink">What to improve tomorrow:</span> <span class="text-muted whitespace-pre-wrap break-words">${escapeHtml(r.improveTomorrow)}</span></div>` : ''}
+                  ${r.lesson ? `<div><span class="font-semibold text-ink">Life lessons & takeaways:</span> <span class="text-muted whitespace-pre-wrap break-words">${escapeHtml(r.lesson)}</span></div>` : ''}
+                </div>
+              </article>
+            `).join('')
+          : `<div class="rounded-2xl bg-card border border-line p-8 text-center text-xs text-muted">No saved reflections yet.</div>`;
+
+        const q = ($('noteSearchInput').value || '').toLowerCase().trim();
+        const filtered = state.notes.filter(n => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+        $('notesCountPill').textContent = `${filtered.length} ${filtered.length === 1 ? 'note' : 'notes'}`;
+        $('notesListContainer').innerHTML = filtered.length
+          ? filtered.map(n => `
+              <article class="rounded-2xl bg-card border border-line p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <h4 class="text-sm font-semibold text-ink break-words">${escapeHtml(n.title)}</h4>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button type="button" data-action="edit-note" data-id="${escapeHtml(n.id)}" class="text-xs text-accent hover:underline">Edit</button>
+                      <button type="button" data-action="delete-note" data-id="${escapeHtml(n.id)}" class="text-muted hover:text-red-600 text-lg leading-none" title="Delete">&times;</button>
+                    </div>
+                  </div>
+                  <p class="text-xs text-muted mt-1.5 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(n.body)}</p>
+                </div>
+                <p class="text-[11px] font-medium text-accent/90 border-t border-line pt-2">${escapeHtml(n.updated || '')}</p>
+              </article>
+            `).join('')
+          : `<div class="col-span-full rounded-2xl bg-card border border-line p-8 text-center text-xs text-muted">No notes found.</div>`;
+      }
+
+      function resetReflectionForm() {
+        editingReflectionId = null;
+        $('reflectionFormLabel').textContent = 'Daily Reflection';
+        $('wentWellInput').value = '';
+        $('improveTomorrowInput').value = '';
+        $('lifeLessonInput').value = '';
+        $('saveReflectionBtn').textContent = 'Save reflection';
+        $('cancelEditReflectionBtn').classList.add('hidden');
+        updateNotesDatePreviews();
+      }
+
+      function resetNoteForm() {
+        editingNoteId = null;
+        $('noteFormLabel').textContent = 'New note';
+        $('noteTitleInput').value = '';
+        $('noteBodyInput').value = '';
+        $('noteSubmitBtn').textContent = 'Save note';
+        $('cancelEditNoteBtn').classList.add('hidden');
+        updateNotesDatePreviews();
+      }
+
+      function renderQuotes() {
+        if (!spotlightQuote && state.quotes.length) spotlightQuote = state.quotes[0];
+        if (spotlightQuote) {
+          $('spotlightQuoteText').textContent = `“${spotlightQuote.text}”`;
+          $('spotlightQuoteTag').textContent = spotlightQuote.kind === 'wakeup' ? 'Wake-up call' : 'Encourage';
+        } else {
+          $('spotlightQuoteText').textContent = 'Add a quote below.';
+          $('spotlightQuoteTag').textContent = '';
+        }
+
+        $('quotesListContainer').innerHTML = state.quotes.map(q => `
+          <div class="rounded-2xl bg-card border border-line px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-medium text-ink break-words">${escapeHtml(q.text)}</p>
+              <span class="text-[11px] text-muted">${q.kind === 'wakeup' ? 'Wake-up call' : 'Encourage'}</span>
+            </div>
+            <button type="button" data-action="delete-quote" data-id="${escapeHtml(q.id)}" class="text-muted hover:text-red-600 text-lg leading-none shrink-0">&times;</button>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        renderSoundButtons();
+        renderDashboard();
+        renderTodos();
+        renderPlanner();
+        renderHabits();
+        renderQuran();
+        renderMoney();
+        renderNotes();
+        renderQuotes();
+      }
+
+      function exportBackup() {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `yournal-backup-${todayIso(0)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Backup exported.', 'info');
+        } catch (err) {
+          showToast('Export failed.', 'error');
+        }
+      }
+
+      function importBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+            state = { ...createInitialState(), ...parsed };
+            saveState(); renderAll();
+            $('backupModal').classList.add('hidden');
+            showToast('Backup restored.', 'info');
+          } catch (err) {
+            showToast('Invalid backup file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function checkOverdueAlerts() {
+        let newlyOverdue = false;
+        state.todos.forEach(t => {
+          if (isTodoOverdue(t) && !t.alerted) {
+            t.alerted = true;
+            newlyOverdue = true;
+          }
+        });
+        if (newlyOverdue) {
+          saveState();
+          playAlertTone(false);
+          showToast('You have an overdue task.', 'error');
+        }
+        renderDashboard();
+        if (activeTab === 'todos') renderTodos();
+      }
+
+      // =========================================================
+      // GLOBAL EVENT DELEGATION (RELIABLE CLICK & CHANGE HANDLING)
+      // =========================================================
+      document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-tab]');
+        if (navBtn) {
+          navigateTo(navBtn.dataset.tab);
+          return;
+        }
+
+        const gotoBtn = e.target.closest('[data-goto]');
+        if (gotoBtn) {
+          navigateTo(gotoBtn.dataset.goto, gotoBtn.dataset.gotoFilter || null);
+          return;
+        }
+
+        const todoFilterBtn = e.target.closest('[data-todo-filter]');
+        if (todoFilterBtn) {
+          todoFilter = todoFilterBtn.dataset.todoFilter;
+          renderTodos();
+          return;
+        }
+
+        if (e.target.closest('.sound-toggle-btn')) {
+          state.muted = !state.muted;
+          saveState();
+          renderSoundButtons();
+          if (!state.muted) playAlertTone(true);
+          return;
+        }
+
+        if (e.target.closest('.export-backup-btn')) {
+          exportBackup();
+          return;
+        }
+
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+        const action = actionEl.dataset.action;
+        const id = actionEl.dataset.id;
+
+        if (action === 'edit-todo') {
+          const t = state.todos.find(x => x.id === id);
+          if (!t) return;
+          editingTodoId = id;
+          $('todoFormLabel').textContent = 'Edit task';
+          $('todoTitleInput').value = t.title;
+          $('todoDateInput').value = t.date;
+          $('todoTimeInput').value = t.time || '17:00';
+          $('todoScopeSelect').value = t.scope || 'daily';
+          $('todoSubmitBtn').textContent = 'Update task';
+          $('cancelEditTodoBtn').classList.remove('hidden');
+          updateTodoDatePreview();
+          $('todoTitleInput').focus();
+        } else if (action === 'delete-todo') {
+          state.todos = state.todos.filter(x => x.id !== id);
+          if (editingTodoId === id) resetTodoForm();
+          saveState(); renderAll();
+        } else if (action === 'open-quick-day') {
+          quickDayModalDate = actionEl.dataset.date;
+          $('quickDayModalDateLabel').textContent = formatDayDate(quickDayModalDate);
+          $('quickDayTitleInput').value = '';
+          $('quickDayTaskModal').classList.remove('hidden');
+          $('quickDayTitleInput').focus();
+        } else if (action === 'select-month-date') {
+          selectedMonthDate = actionEl.dataset.date;
+          renderPlanner();
+        } else if (action === 'checkin-habit') {
+          const h = state.habits.find(x => x.id === id);
+          if (!h || !h.active) return;
+          const today = todayIso(0);
+          const yesterday = todayIso(-1);
+          if (h.lastDone === today) {
+            h.lastDone = null;
+            h.streak = Math.max(0, (Number(h.streak) || 1) - 1);
+          } else {
+            h.streak = h.lastDone === yesterday ? (Number(h.streak) || 0) + 1 : 1;
+            h.lastDone = today;
+          }
+          saveState(); renderAll();
+        } else if (action === 'edit-habit') {
+          const h = state.habits.find(x => x.id === id);
+          if (!h) return;
+          editingHabitId = id;
+          $('habitFormLabel').textContent = 'Edit habit';
+          $('habitTitleInput').value = h.title;
+          $('habitSubmitBtn').textContent = 'Update';
+          $('cancelEditHabitBtn').classList.remove('hidden');
+          $('habitTitleInput').focus();
+        } else if (action === 'delete-habit') {
+          state.habits = state.habits.filter(x => x.id !== id);
+          if (editingHabitId === id) resetHabitForm();
+          saveState(); renderAll();
+        } else if (action === 'cycle-juzuk') {
+          const num = Number(actionEl.dataset.juzuk);
+          const item = state.quran.juzuks.find(x => Number(x.juzuk) === num);
+          if (!item) return;
+          const order = ['not_started', 'reading', 'done'];
+          item.status = order[(order.indexOf(item.status) + 1) % order.length];
+          if (item.status === 'reading') state.quran.currentJuzuk = item.juzuk;
+          saveState(); renderAll();
+        } else if (action === 'delete-category') {
+          const cat = actionEl.dataset.cat;
+          if (Object.keys(state.money.budgets).length <= 1) {
+            showToast('Keep at least one category.', 'error');
+            return;
+          }
+          delete state.money.budgets[cat];
+          saveState(); renderAll();
+        } else if (action === 'edit-tx') {
+          const tx = state.money.transactions.find(x => x.id === id);
+          if (!tx) return;
+          editingTxId = id;
+          $('txFormLabel').textContent = 'Edit transaction';
+          $('txTypeSelect').value = tx.type;
+          $('txAmountInput').value = tx.amount;
+          $('txCategorySelect').value = tx.category;
+          $('txDateInput').value = tx.date;
+          $('txNoteInput').value = tx.note || '';
+          $('txSubmitBtn').textContent = 'Update';
+          $('cancelEditTxBtn').classList.remove('hidden');
+          $('txAmountInput').focus();
+        } else if (action === 'delete-tx') {
+          state.money.transactions = state.money.transactions.filter(x => x.id !== id);
+          if (editingTxId === id) resetTxForm();
+          saveState(); renderAll();
+        } else if (action === 'edit-reflection') {
+          const r = state.reflections.find(x => x.id === id);
+          if (!r) return;
+          editingReflectionId = id;
+          $('reflectionFormLabel').textContent = 'Edit reflection';
+          $('wentWellInput').value = r.wentWell || '';
+          $('improveTomorrowInput').value = r.improveTomorrow || '';
+          $('lifeLessonInput').value = r.lesson || '';
+          $('saveReflectionBtn').textContent = 'Update reflection';
+          $('cancelEditReflectionBtn').classList.remove('hidden');
+          $('wentWellInput').focus();
+        } else if (action === 'delete-reflection') {
+          state.reflections = state.reflections.filter(x => x.id !== id);
+          if (editingReflectionId === id) resetReflectionForm();
+          saveState(); renderNotes(); showToast('Reflection deleted.', 'info');
+        } else if (action === 'edit-note') {
+          const n = state.notes.find(x => x.id === id);
+          if (!n) return;
+          editingNoteId = id;
+          $('noteFormLabel').textContent = 'Edit note';
+          $('noteTitleInput').value = n.title;
+          $('noteBodyInput').value = n.body;
+          $('noteSubmitBtn').textContent = 'Update note';
+          $('cancelEditNoteBtn').classList.remove('hidden');
+          $('noteTitleInput').focus();
+        } else if (action === 'delete-note') {
+          state.notes = state.notes.filter(x => x.id !== id);
+          if (editingNoteId === id) resetNoteForm();
+          saveState(); renderNotes(); showToast('Note deleted.', 'info');
+        } else if (action === 'delete-quote') {
+          state.quotes = state.quotes.filter(x => x.id !== id);
+          if (spotlightQuote?.id === id) spotlightQuote = state.quotes[0] || null;
+          saveState(); renderAll();
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const el = e.target;
+        if (el.classList && el.classList.contains('import-backup-input')) {
+          if (el.files?.[0]) { importBackup(el.files[0]); el.value = ''; }
+          return;
+        }
+        const action = el.dataset?.action;
+        const id = el.dataset?.id;
+        if (action === 'toggle-todo') {
+          const item = state.todos.find(x => x.id === id);
+          if (!item) return;
+          item.done = el.checked;
+          if (item.done) item.alerted = true;
+          saveState(); renderAll();
+        } else if (action === 'toggle-habit-active') {
+          const h = state.habits.find(x => x.id === id);
+          if (!h) return;
+          h.active = el.checked;
+          saveState(); renderAll();
+        } else if (action === 'update-cat-limit') {
+          const cat = el.dataset.cat;
+          state.money.budgets[cat] = Math.max(0, Number(el.value) || 0);
+          saveState(); renderAll();
+        }
+      });
+
+      // Static Controls & Forms
+      $('dashNextQuoteBtn').addEventListener('click', () => {
+        const hasOverdue = state.todos.some(isTodoOverdue);
+        const pool = state.quotes.filter(q => q.kind === (hasOverdue ? 'wakeup' : 'encourage'));
+        const list = pool.length ? pool : state.quotes;
+        if (list.length) dashQuote = list[Math.floor(Math.random() * list.length)];
+        renderDashboard();
+      });
+
+      $('testToneBtn').addEventListener('click', () => playAlertTone(true));
+
+      const todoTitleEl = $('todoTitleInput');
+      const todoDateEl = $('todoDateInput');
+      const todoScopeEl = $('todoScopeSelect');
+      const todoSmartHintEl = $('todoSmartHint');
+
+      todoDateEl.value = todayIso(0);
+      updateTodoDatePreview();
+      todoDateEl.addEventListener('change', updateTodoDatePreview);
+
+      todoTitleEl.addEventListener('input', () => {
+        if (editingTodoId) return;
+        const text = todoTitleEl.value.toLowerCase();
+        if (/\b(next\s+month|bulan\s+depan)\b/i.test(text)) {
+          if (smartShiftApplied !== 'monthly') {
+            const dt = new Date();
+            dt.setMonth(dt.getMonth() + 1);
+            todoDateEl.value = toIsoDate(dt);
+            todoScopeEl.value = 'monthly';
+            smartShiftApplied = 'monthly';
+            updateTodoDatePreview();
+            todoSmartHintEl.textContent = 'Detected "next month" → Monthly (+1 month)';
+            todoSmartHintEl.classList.remove('hidden');
+          }
+        } else if (/\b(next\s+week|minggu\s+depan)\b/i.test(text)) {
+          if (smartShiftApplied !== 'weekly') {
+            todoDateEl.value = todayIso(7);
+            todoScopeEl.value = 'weekly';
+            smartShiftApplied = 'weekly';
+            updateTodoDatePreview();
+            todoSmartHintEl.textContent = 'Detected "next week" → Weekly (+7 days)';
+            todoSmartHintEl.classList.remove('hidden');
+          }
+        }
+      });
+
+      $('todoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = todoTitleEl.value.trim();
+        const date = todoDateEl.value || todayIso(0);
+        const time = $('todoTimeInput').value || '17:00';
+        const scope = todoScopeEl.value || 'daily';
+        if (!title) return;
+        if (editingTodoId) {
+          const target = state.todos.find(x => x.id === editingTodoId);
+          if (target) { target.title = title; target.date = date; target.time = time; target.scope = scope; target.alerted = false; }
+          resetTodoForm();
+          showToast('Task updated.', 'info');
+        } else {
+          state.todos.unshift({ id: 't_' + Date.now(), title, date, time, scope, done: false, alerted: false });
+          resetTodoForm();
+          showToast(`Saved to ${formatDayDate(date)} (${scope}).`, 'info');
+        }
+        saveState(); renderAll();
+      });
+      $('cancelEditTodoBtn').addEventListener('click', resetTodoForm);
+
+      // Planner Navigation
+      $('plannerWeekBtn').addEventListener('click', () => setPlannerMode('weekly'));
+      $('plannerMonthBtn').addEventListener('click', () => setPlannerMode('monthly'));
+      $('weekPrevBtn').addEventListener('click', () => { weekOffset -= 1; renderPlanner(); });
+      $('weekTodayBtn').addEventListener('click', () => { weekOffset = 0; renderPlanner(); });
+      $('weekNextBtn').addEventListener('click', () => { weekOffset += 1; renderPlanner(); });
+      $('monthPrevBtn').addEventListener('click', () => { monthOffset -= 1; renderPlanner(); });
+      $('monthTodayBtn').addEventListener('click', () => { monthOffset = 0; selectedMonthDate = todayIso(0); renderPlanner(); });
+      $('monthNextBtn').addEventListener('click', () => { monthOffset += 1; renderPlanner(); });
+
+      $('quickDayTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = $('quickDayTitleInput').value.trim();
+        if (!title || !quickDayModalDate) return;
+        state.todos.unshift({
+          id: 't_' + Date.now(),
+          title,
+          date: quickDayModalDate,
+          time: $('quickDayTimeInput').value || '09:00',
+          scope: $('quickDayScopeSelect').value || 'weekly',
+          done: false,
+          alerted: false
+        });
+        saveState();
+        $('quickDayTaskModal').classList.add('hidden');
+        renderAll();
+        showToast('Task added to Planner & To-Do.', 'info');
+      });
+      $('closeQuickDayModalBtn').addEventListener('click', () => $('quickDayTaskModal').classList.add('hidden'));
+      $('cancelQuickDayBtn').addEventListener('click', () => $('quickDayTaskModal').classList.add('hidden'));
+
+      $('monthQuickAddForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = $('monthQuickTitleInput').value.trim();
+        if (!title || !selectedMonthDate) return;
+        state.todos.unshift({
+          id: 't_' + Date.now(),
+          title,
+          date: selectedMonthDate,
+          time: $('monthQuickTimeInput').value || '09:00',
+          scope: $('monthQuickScopeSelect').value || 'monthly',
+          done: false,
+          alerted: false
+        });
+        $('monthQuickTitleInput').value = '';
+        saveState(); renderAll();
+        showToast('Task added to Planner & To-Do.', 'info');
+      });
+
+      // Habits
+      $('habitForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = $('habitTitleInput').value.trim();
+        if (!title) return;
+        if (editingHabitId) {
+          const h = state.habits.find(x => x.id === editingHabitId);
+          if (h) h.title = title;
+          resetHabitForm();
+        } else {
+          state.habits.unshift({ id: 'h_' + Date.now(), title, active: true, streak: 0, bestStreak: 0, lastDone: null });
+          $('habitTitleInput').value = '';
+        }
+        saveState(); renderAll();
+      });
+      $('cancelEditHabitBtn').addEventListener('click', resetHabitForm);
+
+      // Quran
+      $('quranForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const j = Math.min(30, Math.max(1, Number($('quranJuzukInput').value) || 1));
+        state.quran.currentJuzuk = j;
+        state.quran.location = $('quranLocationInput').value.trim();
+        state.quran.target = $('quranTargetInput').value.trim();
+        state.quran.note = $('quranNoteInput').value.trim();
+        const jObj = state.quran.juzuks.find(x => Number(x.juzuk) === j);
+        if (jObj && jObj.status === 'not_started') jObj.status = 'reading';
+        saveState(); renderAll(); showToast('Quran checkpoint saved.', 'info');
+      });
+      $('quranCheckInBtn').addEventListener('click', () => {
+        const today = todayIso(0);
+        const yesterday = todayIso(-1);
+        if (state.quran.lastReadDate === today) {
+          state.quran.lastReadDate = null;
+          state.quran.streak = Math.max(0, (Number(state.quran.streak) || 1) - 1);
+        } else {
+          state.quran.streak = state.quran.lastReadDate === yesterday ? (Number(state.quran.streak) || 0) + 1 : 1;
+          state.quran.lastReadDate = today;
+        }
+        saveState(); renderAll();
+      });
+
+      // Money & Balance Modal
+      $('openBalanceModalBtn').addEventListener('click', () => {
+        const ms = getMoneySummary();
+        $('openingBalInput').value = ms.opening.toFixed(2);
+        $('targetBalInput').value = ms.balance.toFixed(2);
+        $('balanceModal').classList.remove('hidden');
+      });
+      $('closeBalanceModalBtn').addEventListener('click', () => $('balanceModal').classList.add('hidden'));
+      $('saveOpeningBalBtn').addEventListener('click', () => {
+        const val = parseFloat($('openingBalInput').value);
+        if (Number.isNaN(val)) return;
+        state.money.openingBalance = val;
+        saveState(); $('balanceModal').classList.add('hidden'); renderAll();
+        showToast('Initial balance updated.', 'info');
+      });
+      $('adjustCurrentBalBtn').addEventListener('click', () => {
+        const target = parseFloat($('targetBalInput').value);
+        if (Number.isNaN(target)) return;
+        const ms = getMoneySummary();
+        state.money.openingBalance = target - ms.income + ms.expense;
+        saveState(); $('balanceModal').classList.add('hidden'); renderAll();
+        showToast('Current balance adjusted.', 'info');
+      });
+
+      $('addCategoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = $('newCatNameInput').value.trim();
+        const limit = Math.max(0, Number($('newCatBudgetInput').value) || 0);
+        if (!name) return;
+        state.money.budgets[name] = limit;
+        $('newCatNameInput').value = '';
+        $('newCatBudgetInput').value = '';
+        saveState(); renderAll();
+      });
+
+      $('txForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = $('txTypeSelect').value;
+        const amount = parseFloat($('txAmountInput').value);
+        const category = $('txCategorySelect').value;
+        const date = $('txDateInput').value || todayIso(0);
+        const note = $('txNoteInput').value.trim();
+        if (!amount || amount <= 0) return;
+        if (editingTxId) {
+          const tx = state.money.transactions.find(x => x.id === editingTxId);
+          if (tx) { tx.type = type; tx.amount = amount; tx.category = category; tx.date = date; tx.note = note; }
+          resetTxForm();
+        } else {
+          state.money.transactions.unshift({ id: 'tx_' + Date.now(), type, amount, category, date, note });
+          $('txAmountInput').value = '';
+          $('txNoteInput').value = '';
+        }
+        saveState(); renderAll();
+      });
+      $('cancelEditTxBtn').addEventListener('click', resetTxForm);
+
+      // Notes & Reflection
+      $('notesSubReflectionBtn').addEventListener('click', () => setNotesSubTab('reflection'));
+      $('notesSubNotesBtn').addEventListener('click', () => setNotesSubTab('notes'));
+
+      $('reflectionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const wentWell = $('wentWellInput').value.trim();
+        const improveTomorrow = $('improveTomorrowInput').value.trim();
+        const lesson = $('lifeLessonInput').value.trim();
+        if (!wentWell && !improveTomorrow && !lesson) {
+          showToast('Please write at least one reflection field.', 'error');
+          return;
+        }
+        if (!Array.isArray(state.reflections)) state.reflections = [];
+        const stamp = formatFullTimestamp(new Date());
+        if (editingReflectionId) {
+          const target = state.reflections.find(x => x.id === editingReflectionId);
+          if (target) {
+            target.wentWell = wentWell;
+            target.improveTomorrow = improveTomorrow;
+            target.lesson = lesson;
+            target.timestamp = `${stamp} (edited)`;
+          }
+          resetReflectionForm();
+          showToast('Reflection updated.', 'info');
+        } else {
+          state.reflections.unshift({ id: 'ref_' + Date.now(), wentWell, improveTomorrow, lesson, timestamp: stamp });
+          resetReflectionForm();
+          showToast('Reflection saved.', 'info');
+        }
+        saveState(); renderNotes();
+        const badge = $('reflectionSavedBadge');
+        badge.classList.remove('hidden');
+        setTimeout(() => badge.classList.add('hidden'), 2000);
+      });
+      $('cancelEditReflectionBtn').addEventListener('click', resetReflectionForm);
+
+      $('noteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = $('noteTitleInput').value.trim();
+        const body = $('noteBodyInput').value.trim();
+        if (!title || !body) return;
+        const stamp = formatFullTimestamp(new Date());
+        if (editingNoteId) {
+          const n = state.notes.find(x => x.id === editingNoteId);
+          if (n) { n.title = title; n.body = body; n.updated = `${stamp} (edited)`; }
+          resetNoteForm();
+          showToast('Note updated.', 'info');
+        } else {
+          state.notes.unshift({ id: 'n_' + Date.now(), title, body, updated: stamp });
+          resetNoteForm();
+          showToast('Note saved.', 'info');
+        }
+        saveState(); renderNotes();
+      });
+      $('cancelEditNoteBtn').addEventListener('click', resetNoteForm);
+      $('noteSearchInput').addEventListener('input', renderNotes);
+
+      // Quotes
+      $('quoteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = $('quoteInput').value.trim();
+        const kind = $('quoteKindSelect').value;
+        if (!text) return;
+        const item = { id: 'q_' + Date.now(), text, kind };
+        state.quotes.unshift(item);
+        spotlightQuote = item;
+        $('quoteInput').value = '';
+        saveState(); renderAll();
+      });
+      $('shuffleQuoteBtn').addEventListener('click', () => {
+        if (!state.quotes.length) return;
+        spotlightQuote = state.quotes[Math.floor(Math.random() * state.quotes.length)];
+        renderQuotes();
+      });
+
+      // Backup Modal
+      $('openBackupModalBtn').addEventListener('click', () => $('backupModal').classList.remove('hidden'));
+      $('closeBackupModalBtn').addEventListener('click', () => $('backupModal').classList.add('hidden'));
+
+      // Boot
+      updateHeaderClock();
+      setPlannerMode('weekly');
+      setNotesSubTab('reflection');
+      navigateTo('dashboard');
+      checkOverdueAlerts();
+      setInterval(updateHeaderClock, 30000);
+      setInterval(checkOverdueAlerts, 15000);
+    });
+  </script>
+</body>
+</html>
